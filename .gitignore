@@ -38,6 +38,12 @@ taurus_hand90
 *.mp4
 *.csv
 *.xlsx
+*.sqlite*
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+/.taurus-data/
 /Taurus烧录操作记录.md
 .env*
 *.key

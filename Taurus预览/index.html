@@ -1,44 +1,54 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="taurus" content="__KEY__"><title>Taurus · 视觉监控</title>
-<link rel="stylesheet" href="/monitor.css"><script defer src="/display.js"></script>
-</head>
-<body>
-<header><div class="wrap line top">
-<h1><svg width="33" height="33" viewBox="0 0 34 34" aria-hidden="true"><path stroke-width="3.3" d="M3 12V4h9m10 0h9v8M3 22v8h9m10 0h9v-8"/><circle cx="17" cy="17" r="6" stroke-width="4"/></svg>Taurus <span>视觉监控</span></h1>
-<div class="actions"><button id="export" disabled><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>导出 Excel</button>
-<button id="stop"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></svg>停止监控</button></div>
-</div></header>
-<main class="wrap">
-<div class="line controls"><div id="modes" role="group" aria-label="选择识别模式"><button id="hand" aria-pressed="true" disabled>手势识别</button><button id="trash" aria-pressed="false" disabled>垃圾分类</button></div>
-<div class="info"><span id="state" role="status">准备连接</span><span id="ip">等待开发板</span><span>已运行 <b id="elapsed">00:00</b></span></div></div>
-<div class="deck">
-<section class="monitor" aria-label="实时画面">
-<div class="screen"><canvas id="image" width="384" height="216" aria-label="开发板摄像头画面"></canvas><canvas id="overlay" width="1152" height="648"></canvas>
-<div id="message"><svg width="48" height="48" viewBox="0 0 48 48"><path d="M5 17V6h11m16 0h11v11M5 31v11h11m16 0h11V31"/><circle cx="24" cy="24" r="9"/></svg><strong id="title">正在连接开发板</strong><span id="detail">请保持串口连接和开发板供电。</span></div></div>
-<div class="line strip"><span>IMX335　384 × 216</span><span id="target">等待画面</span><span>帧号 <b id="frame">—</b></span><button id="full" title="全屏画面" aria-label="切换全屏"><svg viewBox="0 0 24 24"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg></button></div></section>
-<aside>
-<div class="line"><h2>当前识别</h2><span id="scope">四方向推理</span></div>
-<div class="line result"><strong id="name">等待画面</strong><div>模型得分 <b id="score">—</b></div></div>
-<progress id="meter" max="100" value="0" aria-label="模型得分"></progress><p id="hint">画面就绪后，把一只手放在画面中央。</p>
-<div class="line distribution"><h2 id="kind">手势分布</h2><span>已确认 <b id="total">0</b> 次</span></div>
-<div id="bars"></div>
-</aside>
-</div>
-<div class="bottom">
-<section class="trend">
-<div class="line"><h2>传输帧率 <b id="fps">—</b></h2><span id="legend">确认事件</span></div>
-<div id="plot"><svg viewBox="0 0 600 120" preserveAspectRatio="none" aria-label="最近60秒的每秒接收帧数"><defs><linearGradient id="area" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#138e86" stop-opacity=".24"/><stop offset="1" stop-color="#138e86" stop-opacity=".02"/></linearGradient></defs>
-<path d="M0 10H600M0 60H600M0 110H600" stroke="#d9e5eb" stroke-dasharray="4 4" stroke-width="1"/>
-<path id="fill" fill="url(#area)" stroke="none"/><path id="trace" stroke="#00857c" vector-effect="non-scaling-stroke" stroke-width="2.3"/><g id="dots"></g></svg>
-<div id="axis"><span>10</span><span>5</span><span>0</span></div><div class="line" id="time"><span>−60 秒</span><span>−30 秒</span><span>现在</span></div></div>
-<div class="line summary"><span>累计接收 <b id="received">0</b> 帧</span><span>异常帧 <b id="errors">0</b></span><span>刷新 <b id="stamp">—</b></span></div>
-</section>
-<section class="history"><div class="line"><h2>确认记录 <span id="num">0</span></h2><select id="filter" aria-label="筛选确认记录"><option value="all">全部模式</option><option value="hand">手势识别</option><option value="trash">垃圾分类</option></select></div>
-<div class="scroll"><table><thead><tr><th>时间</th><th>模式</th><th>结果</th><th>得分</th><th>帧号</th></tr></thead><tbody id="events"></tbody></table></div>
-</section>
-</div>
-<footer class="line"><span>仅本机显示 · 不保存照片或视频</span><span id="note" role="status">单次运行约 10 分钟，停止后可导出本轮统计。</span></footer>
-</main></body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="description" content="智慧食堂垃圾分类与无接触管理系统" />
+    <link rel="icon" href="illustrations/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="monitor.css" />
+    <link rel="stylesheet" href="live.css" />
+    <link rel="stylesheet" href="insights.css" />
+    <meta name="taurus" content="__KEY__" />
+    <title>食光 · 智慧食堂工作台</title>
+    <script defer src="insights.js"></script>
+    <script defer src="icons.js"></script>
+    <script defer src="relay.js"></script>
+    <script defer src="display.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">跳转到正文</a>
+    <header class="masthead">
+      <div class="shell masthead-inner">
+        <a href="#monitor" class="brand" aria-label="食光，返回实时监控">
+          <img src="illustrations/mark.svg" alt="" width="36" height="36" />
+          <span><strong>食光</strong><small>智慧食堂</small></span>
+        </a>
+        <nav id="main-nav" class="main-nav" aria-label="工作台导航"></nav>
+        <div class="masthead-status">
+          <span class="demo-source">连接中</span><time id="clock"></time>
+          <button class="stop-demo" title="结束演示" aria-label="结束演示" data-action="stop">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3v9M6.2 6.2a8.6 8.6 0 1 0 11.6 0" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+    <div class="shell board-only link-tools">
+      <span class="board-status" role="status">正在连接</span>
+      <button class="btn quiet-btn" data-action="session-report">本轮 Excel</button>
+      <button class="btn stop-control" data-action="stop">停止监控</button>
+    </div>
+    <main class="shell" id="content" tabindex="-1">正在读取记录…</main>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <dialog id="alert-dialog" class="alert-dialog" aria-labelledby="modal-heading"></dialog>
+  </body>
+</html>

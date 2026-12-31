@@ -1,39 +1,35 @@
-# Taurus 局域网视觉实验
+# 食光 · 智慧食堂工作台
 
-HiSpark Taurus Hi3516DV300 在板上采集 IMX335 图像并运行课程模型。电脑通过串口控制临时程序，通过私人热点接收图像和推理结果，在本机网页显示。无需启动板载 LCD。
+HiSpark Taurus 负责采集和识别，电脑负责场景规则、告警、图表与历史记录。打开同一套网页即可演示投放或连接 Hi3516DV300。板载 LCD 可以保持关闭。
 
-| 任务 | 实现 | 当前验证范围 |
-|---|---|---|
-| 手势识别 | YOLO2 找手，主手裁剪后按四个方向分类，支持 7 种手势 | 实机浏览器显示过张掌、握拳和胜利手势，尚未完成逐类准确率测试 |
-| 垃圾分类 | 中央固定区域分类，20 类物品归入 4 组 | 已验证模式切换和画面，尚未用带标签的物品验证分类 |
-| 显示与记录 | 384 × 216 彩色预览、确认计数、逐秒帧率和 Excel 导出 | 已验证浏览器帧回执及工作簿读回 |
+## 在电脑上体验
 
-[预览使用说明](Taurus预览/使用说明.md) · [识别类别](Taurus预览/monitor.py) · [推理实现](Taurus多角度/src/infer.c) · [实验记录](CHANGELOG.md)
-
-## 不接板子先跑通界面
-
-使用 Python 3.10 或更高版本。在 Windows PowerShell 进入仓库根目录，运行以下命令。
+在仓库根目录使用 Python 3.10 或更高版本。演示无需开发板、课程 SDK 或 Zig。
 
 ```powershell
-git clone https://github.com/seilheilh3-beep/yolo_course.git
-cd yolo_course
 python -m pip install -r requirements.txt
-python -B .\Taurus预览\test_monitor.py
-python -B .\Taurus预览\test_monitor.py --demo
+python -B .\Taurus预览\view.py --demo
 ```
 
-看到 PASS 后，在运行演示的电脑打开 [模拟监控页](http://127.0.0.1:18739/)。模拟数据使用固定色块和合成事件，约 5 分钟后退出。可先检查模式切换、计数、筛选和 Excel，无法用它评估识别效果。
+Windows 也可以双击 [启动演示.cmd](Taurus预览/启动演示.cmd)。浏览器未自动打开时访问 [本机演示](http://127.0.0.1:18739/)。右上角电源键结束演示。网页依赖本机服务，直接打开 HTML 无法读取数据库。
+
+1. 选择「食堂后厨」，点击「电池」触发红色告警。同一物品需要移开再投。
+2. 点击画面上方的「手势控制」，选 OK 确认最近的告警，比 V 切换场景，握拳返回分类。
+3. 在「餐盘回收」投放碟子，查看餐具回收提示。
+4. 在「数据中心」选择近 7 天，点「热力」，再点某一餐的格子。按筛选结果导出 CSV 或 Excel。
 
 ## 连接开发板
 
-**本地依赖**　从课程方取得与开发板匹配的“板端源码”目录，里面应有 `src` 和 `sdk/lib/libc.so`。本仓库仅包含实验开发的文件。未改动的启动、判定、显示等源码由构建脚本从课程包读取。固件、模型、第三方运行库和工具链需自行按原许可获取。
+先向课程方取得含 `src` 和 `sdk/lib/libc.so` 的板端源码。已有课程 Linux 系统、IMX335、运行库和模型的板子无需重新烧录。
 
-1. 板上需已有课程系统，`/userdata/taurus/lib` 和 `models` 完整。核对 `models/hand_classify/hand_detect.wk`、`hand_gesture.wk` 以及 `models/cnn_trash_classify/resnet_inst.wk`。
-2. 右侧 Type-C 供电，CH340 串口保持连接，关闭占用串口的工具。板子应已进入可执行命令的系统终端。不要按 UPDATE。
-3. 两端加入同一可信私人热点，允许设备互访。当前版本要求两端私有 IPv4 地址前三段相同。板端应已通过 wlan0 获取地址。脚本不会写入 Wi-Fi 密码。
-4. 在同一 PowerShell 窗口中运行以下命令。将示例路径、串口和电脑无线 IPv4 地址换成自己的值。默认使用 COM3 和 192.168.34.* 网段。
+1. 核对板上 `/userdata/taurus/lib`，以及 `/userdata/taurus/models` 下的 `hand_classify/hand_detect.wk`、`hand_classify/hand_gesture.wk` 和 `cnn_trash_classify/resnet_inst.wk`。
+2. 右侧 Type-C 供电，连接 CH340 串口，等待系统进入命令行。关闭其他预览、抓拍及串口终端，保持串口空闲。
+3. 确认板上 `wlan0` 已获取地址，热点允许设备互访。连接脚本从串口读取地址，不配置无线网络。
+
+在电脑和板子接入同一可信私人热点后，按实际路径、串口和电脑网卡地址修改下列示例。电脑与板子应处于同一个私有 /24 网段。
 
 ```powershell
+python -m pip install -r requirements.txt
 python -m pip install ziglang==0.13.0
 $env:TAURUS_COURSE = 'D:\course\板端源码'
 $env:TAURUS_COM = 'COM3'
@@ -42,16 +38,24 @@ python -B .\Taurus预览\build.py
 python -B .\Taurus预览\view.py
 ```
 
-已有 Zig 0.13.0 可用环境变量 `TAURUS_ZIG` 指定可执行文件绝对路径。编译后预览程序自动打开[实机监控页](http://127.0.0.1:18736/)。预览仅监听本机，单次最长约 10 分钟。点击停止监控，等终端完成板上临时文件清理并释放串口。
+已安装 Zig 0.13.0 可设置 `TAURUS_ZIG` 指向可执行文件。板端代码未变可复用本地构建结果。连接后访问 [本机工作台](http://127.0.0.1:18736/)。选择「停止监控」并等待串口释放。详见[使用说明](Taurus预览/使用说明.md)与[多角度实验](Taurus多角度/README.md)。
 
-**数据边界**　板端视频传输未加应用层加密。仅在可信私人网络中操作。预览只保存文字记录。独立抓拍工具会保存图片，需另外运行。不要将照片、日志、工作簿、热点配置或课程资料上传到公开仓库。
+## 运行与数据
 
-## 如何复测
+| 入口 | 输入 | 记录 |
+|---|---|---|
+| 启动演示 | 20 种内置示例与手动指令 | `.taurus-data/demo.sqlite3`，首次生成 270 条示例 |
+| 启动预览 | 开发板传回的图像与推理结果 | `.taurus-data/board.sqlite3`，首次为空 |
 
-- 手势模式下依次张掌、握拳、比 V。每个保持 4 秒，中间移开 2 秒。核对事件的类别、顺序和次数。模型得分不能替代准确率。
-- 垃圾分类先用空背景作对照，再将一张课程卡片放在中央虚线区域 5 秒，移开后再换。记录真实类别、是否确认、是否重复。照片和实物分开统计。
-- [多角度实验](Taurus多角度/README.md)用于比较裁剪方向与补检。[抓拍工具](Taurus抓拍/)用于单帧采集和离线对照。两者与预览共用串口，请勿并行运行。
+服务只监听本机。记录保存在电脑上，设置 `TAURUS_DATA` 可更改数据目录。实机预览不保存照片或视频。演示中的物品和手势示意图仅供交互测试。板端传输没有额外的应用层加密，请仅使用受信任的局域网。
 
-## 协作
+## 检查与协作
 
-从最新 main 创建个人分支，例如 `git switch -c feature/trash-test`。修改后运行离线测试，更新 [CHANGELOG.md](CHANGELOG.md)，检查 `git diff --cached`，推送个人分支并创建 Pull Request。涉及实机测试时，请在说明中写明硬件、输入、预期、实际结果和未验证项，不附带个人数据。
+```powershell
+python -B .\Taurus预览\test_monitor.py
+python -B -m unittest discover -s .\Taurus预览 -p test_canteen.py -v
+```
+
+从最新 main 创建个人分支，完成测试后更新 [CHANGELOG.md](CHANGELOG.md)，检查 `git diff --cached` 后推送个人分支。合并通过 Pull Request 进行。不要提交设备日志、热点配置、数据库、抓拍、导出表格、课程模型、SDK 或编译产物。
+
+浏览器、数据库和合成帧测试可以验证软件行为。实际识别准确率、手势联动时延和长时间传输稳定性仍需用板卡及带标签的测试样本验证。
